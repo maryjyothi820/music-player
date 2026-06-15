@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Music Player</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#4facfe,#00f2fe);
+}
+
+.player{
+    background:white;
+    width:350px;
+    padding:25px;
+    border-radius:15px;
+    text-align:center;
+    box-shadow:0 10px 25px rgba(0,0,0,0.3);
+}
+
+h2{
+    margin-bottom:10px;
+}
+
+p{
+    color:gray;
+    margin-bottom:20px;
+}
+
+.controls{
+    display:flex;
+    justify-content:center;
+    gap:15px;
+    margin:20px 0;
+}
+
+button{
+    border:none;
+    padding:12px 16px;
+    border-radius:50%;
+    cursor:pointer;
+    background:#4facfe;
+    color:white;
+    font-size:18px;
+}
+
+button:hover{
+    background:#008cff;
+}
+
+.progress-container{
+    width:100%;
+    height:8px;
+    background:#ddd;
+    border-radius:10px;
+    margin:15px 0;
+    cursor:pointer;
+}
+
+.progress{
+    width:0%;
+    height:100%;
+    background:#4facfe;
+    border-radius:10px;
+}
+
+.volume{
+    width:100%;
+}
+
+.time{
+    display:flex;
+    justify-content:space-between;
+    font-size:14px;
+}
+</style>
+</head>
+<body>
+
+<div class="player">
+
+    <h2 id="title">Sample Song</h2>
+    <p id="artist">Artist Name</p>
+
+    <audio id="audio">
+        <source src="song.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="progress-container" id="progressContainer">
+        <div class="progress" id="progress"></div>
+    </div>
+
+    <div class="time">
+        <span id="current">0:00</span>
+        <span id="duration">0:00</span>
+    </div>
+
+    <div class="controls">
+        <button id="prev">⏮</button>
+        <button id="play">▶</button>
+        <button id="next">⏭</button>
+    </div>
+
+    <input
+        type="range"
+        min="0"
+        max="1"
+        step="0.1"
+        value="1"
+        class="volume"
+        id="volume"
+    >
+</div>
+
+<script>
+const audio = document.getElementById("audio");
+const playBtn = document.getElementById("play");
+const progress = document.getElementById("progress");
+const progressContainer =
+document.getElementById("progressContainer");
+
+let isPlaying = false;
+
+playBtn.addEventListener("click", () => {
+    if(isPlaying){
+        audio.pause();
+        playBtn.textContent = "▶";
+    } else {
+        audio.play();
+        playBtn.textContent = "⏸";
+    }
+    isPlaying = !isPlaying;
+});
+
+audio.addEventListener("timeupdate", () => {
+
+    const percent =
+    (audio.currentTime / audio.duration) * 100;
+
+    progress.style.width = percent + "%";
+
+    document.getElementById("current").textContent =
+    formatTime(audio.currentTime);
+
+    document.getElementById("duration").textContent =
+    formatTime(audio.duration);
+});
+
+function formatTime(time){
+    if(isNaN(time)) return "0:00";
+
+    let min = Math.floor(time/60);
+    let sec = Math.floor(time%60);
+
+    if(sec < 10) sec = "0"+sec;
+
+    return `${min}:${sec}`;
+}
+
+progressContainer.addEventListener("click",(e)=>{
+    const width = progressContainer.clientWidth;
+    const clickX = e.offsetX;
+
+    audio.currentTime =
+    (clickX / width) * audio.duration;
+});
+
+document.getElementById("volume")
+.addEventListener("input",(e)=>{
+    audio.volume = e.target.value;
+});
+
+document.getElementById("prev")
+.addEventListener("click",()=>{
+    audio.currentTime = 0;
+});
+
+document.getElementById("next")
+.addEventListener("click",()=>{
+    audio.currentTime = audio.duration;
+});
+</script>
+
+</body>
+</html>
